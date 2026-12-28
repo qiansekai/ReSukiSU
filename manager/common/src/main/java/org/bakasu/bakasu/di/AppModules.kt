@@ -41,6 +41,7 @@ import org.bakasu.bakasu.data.packageinfo.InstalledPackageCache
 import org.bakasu.bakasu.data.packageinfo.InstalledPackageRepository
 import org.bakasu.bakasu.data.packageinfo.RootServiceRepository
 import org.bakasu.bakasu.data.packageinfo.SuperUserRepository
+import org.bakasu.bakasu.data.profile.AutoGrantRepository
 import org.bakasu.bakasu.data.profile.ProfileRepository
 import org.bakasu.bakasu.data.profile.ProfileTemplateRepository
 import org.bakasu.bakasu.data.script.ScriptRepository
@@ -63,6 +64,7 @@ import org.bakasu.bakasu.domain.text.TextTransliterator
 import org.bakasu.bakasu.domain.usecase.AddModuleRepositoryUseCase
 import org.bakasu.bakasu.domain.usecase.AddUmountPathUseCase
 import org.bakasu.bakasu.domain.usecase.ApplyLanguageUseCase
+import org.bakasu.bakasu.domain.usecase.AutoGrantRootUseCase
 import org.bakasu.bakasu.domain.usecase.BackupAllowlistUseCase
 import org.bakasu.bakasu.domain.usecase.CalculateInstalledModuleSizeUseCase
 import org.bakasu.bakasu.domain.usecase.CheckFlashModuleMountUseCase
@@ -295,6 +297,7 @@ val repositoryModule = module {
     singleOf(::ModuleFileRepository)
     singleOf(::ProfileRepository)
     singleOf(::ProfileTemplateRepository)
+    singleOf(::AutoGrantRepository)
     singleOf(::SuSFSConfigHelper)
     singleOf(::SuSFSRepository)
     single { CompanionBridgeRepository(androidApplication(), get(), get(applicationScopeQualifier), get()) }
@@ -312,6 +315,7 @@ val useCaseModule = module {
     factoryOf(::GetAppPreferencesUseCase)
     factoryOf(::UpdateAppPreferencesUseCase)
     factoryOf(::InitializeApplicationUseCase)
+    factoryOf(::AutoGrantRootUseCase)
     factoryOf(::GetHomeBasicInfoUseCase)
     factoryOf(::IsNetworkAvailableUseCase)
     factoryOf(::ObserveAnimationScaleUseCase)

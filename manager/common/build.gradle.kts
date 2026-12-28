@@ -42,7 +42,7 @@ android {
                 cppFlags += baseCppFlags + "-std=c++2b"
             }
         }
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64", "armeabi-v7a", "riscv64") }
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     buildTypes {

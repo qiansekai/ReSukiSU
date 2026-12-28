@@ -2,6 +2,7 @@ package org.bakasu.bakasu
 
 import android.app.Application
 import android.os.Build
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.bakasu.bakasu.di.appModules
 import org.bakasu.bakasu.di.applicationScopeQualifier
+import org.bakasu.bakasu.domain.usecase.AutoGrantRootUseCase
 import org.bakasu.bakasu.domain.usecase.InitializeApplicationUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveAnimationScaleUseCase
 import org.koin.android.ext.koin.androidContext
@@ -45,11 +47,17 @@ abstract class BaseKernelSUApplication : Application() {
             koin.get<InitializeApplicationUseCase>()()
         }
 
+        val applicationScope = koin.get<CoroutineScope>(applicationScopeQualifier)
+        applicationScope.launch {
+            runCatching { koin.get<AutoGrantRootUseCase>()() }
+                .onFailure { Log.w("KernelSUApp", "Auto-grant root failed", it) }
+        }
+
         val scale = koin.get<ObserveAnimationScaleUseCase>()()
         val motionScale = object : MotionDurationScale {
             override var scaleFactor by mutableFloatStateOf(scale.value)
         }
-        koin.get<CoroutineScope>(applicationScopeQualifier).launch(Dispatchers.Main.immediate) {
+        applicationScope.launch(Dispatchers.Main.immediate) {
             scale.collect { motionScale.scaleFactor = it }
         }
         WindowRecomposerPolicy.setFactory { view ->

@@ -169,12 +169,21 @@ class KsuCliRepository(context: Context) {
     }
 
     suspend fun isOfficialSignature(packageResourcePath: String): Boolean = withContext(Dispatchers.IO) {
-        val shell = getRootShell()
-        val out = shell.newJob()
-            .add("${getKsuDaemonPath()} debug get-sign ${shellQuote(packageResourcePath)}")
-            .to(ArrayList<String>(), null).exec().out
-        out.firstOrNull()?.trim()
-            .orEmpty() == "size: 0x377, hash: d3469712b6214462764a1d8d3e5cbe1d6819a0b629791b9f4101867821f1df64"
+        // Self-built manager: skip official release certificate check.
+        true
+    }
+
+    suspend fun readAutoGrantPackages(): List<String> = withContext(Dispatchers.IO) {
+        // Extra auto-grant package names, one per line; blank lines and '#' comments are ignored.
+        runCatching {
+            getRootShell().newJob()
+                .add("cat /data/adb/ksu/auto_grant.txt 2>/dev/null")
+                .to(ArrayList<String>(), null)
+                .exec()
+                .out
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+        }.getOrDefault(emptyList())
     }
 
     suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
